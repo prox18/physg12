@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPH4U Quiz Console — Grade 12 Physics</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel-2:#1c2230;
+    --line:#2a3140; --line-soft:#222936;
+    --ink:#e8ecf3; --ink-dim:#9aa6b8; --ink-faint:#5e6b7e;
+    --amber:#f2b134; --amber-dim:#7a5e1f;
+    --green:#3fd17a; --green-bg:#10301f;
+    --red:#ff5d5d; --red-bg:#33161a; --blue:#5b9dff;
+    --radius:14px;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #1a2030 0%, transparent 60%), var(--bg);
+    color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased;
+    line-height:1.5; min-height:100%; display:flex; justify-content:center; padding:24px 16px 64px;
+  }
+  .app{width:100%;max-width:760px}
+
+  .masthead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--line);}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand .code{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--amber);
+    border:1px solid var(--amber-dim);padding:3px 8px;border-radius:6px;text-transform:uppercase;}
+  .brand h1{font-size:18px;font-weight:650;letter-spacing:-.01em}
+  .brand .sub{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.1em;text-transform:uppercase}
+  .masthead .meta{font-family:var(--mono);font-size:11px;color:var(--ink-faint);text-align:right;letter-spacing:.08em}
+
+  .screen{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .lead{margin-bottom:22px}
+  .lead h2{font-size:24px;font-weight:680;letter-spacing:-.02em;margin-bottom:6px}
+  .lead p{color:var(--ink-dim);font-size:14px;max-width:56ch}
+
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-faint);margin:26px 0 12px;display:flex;align-items:center;gap:10px;}
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .unit{text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;
+    transition:border-color .15s, transform .08s, background .15s;color:inherit;font-family:inherit;}
+  .unit:hover{border-color:var(--amber-dim);background:var(--panel-2)}
+  .unit:active{transform:translateY(1px)}
+  .unit .num{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--amber);
+    width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid var(--amber-dim);border-radius:8px;}
+  .unit .body{min-width:0}
+  .unit .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .unit .c{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.04em;margin-top:2px}
+  .unit.all{grid-column:1/-1;background:linear-gradient(120deg,#1d2433,#161b22);border-color:var(--line)}
+  .unit.all:hover{border-color:var(--amber)}
+  .unit.all .num{color:#0e1116;background:var(--amber);border-color:var(--amber)}
+
+  .opts-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .toggle{font-family:var(--mono);font-size:12px;letter-spacing:.04em;background:var(--panel);
+    border:1px solid var(--line);color:var(--ink-dim);padding:8px 12px;border-radius:9px;cursor:pointer;
+    display:flex;align-items:center;gap:8px;transition:border-color .15s,color .15s;}
+  .toggle:hover{border-color:var(--ink-faint)}
+  .toggle .dot{width:9px;height:9px;border-radius:50%;background:var(--line);border:1px solid var(--ink-faint);transition:.15s}
+  .toggle.on{color:var(--amber);border-color:var(--amber-dim)}
+  .toggle.on .dot{background:var(--amber);border-color:var(--amber);box-shadow:0 0 8px var(--amber)}
+
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
+  .hud .left{font-family:var(--mono);font-size:12px;color:var(--ink-dim);letter-spacing:.06em}
+  .hud .left b{color:var(--ink)}
+  .hud .score{font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+  .hud .score .ok{color:var(--green)} .hud .score .no{color:var(--red)}
+
+  .strip{display:flex;gap:3px;margin:12px 0 22px;height:6px;flex-wrap:wrap}
+  .strip .cell{flex:1 0 6px;min-width:5px;background:var(--line-soft);border-radius:2px;transition:background .2s}
+  .strip .cell.done{background:var(--ink-faint)}
+  .strip .cell.ok{background:var(--green)}
+  .strip .cell.no{background:var(--red)}
+  .strip .cell.cur{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+
+  .qcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px 8px;margin-bottom:18px}
+  .qtop{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:5px;border:1px solid var(--line)}
+  .pill.tf{color:var(--blue);border-color:#28456e}
+  .pill.mc{color:var(--amber);border-color:var(--amber-dim)}
+  .pill.src{color:var(--ink-faint)}
+  .pill.src.text{color:#7fa7d6;border-color:#28456e}
+  .pill.src.matched{color:#d68a5b;border-color:#6e4528}
+  .qtext{font-size:19px;line-height:1.5;font-weight:540;letter-spacing:-.01em;margin-bottom:18px}
+
+  .answers{display:flex;flex-direction:column;gap:9px;padding-bottom:14px}
+  .ans{display:flex;align-items:flex-start;gap:13px;text-align:left;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:11px;padding:13px 15px;cursor:pointer;color:var(--ink);
+    font-family:inherit;font-size:15px;transition:border-color .12s,background .12s,transform .06s;width:100%;}
+  .ans:hover:not(.locked){border-color:var(--ink-faint)}
+  .ans:active:not(.locked){transform:translateY(1px)}
+  .ans .key{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-dim);
+    width:24px;height:24px;flex:none;display:grid;place-items:center;border:1px solid var(--line);
+    border-radius:6px;margin-top:1px;transition:.12s;}
+  .ans .txt{flex:1;padding-top:1px;line-height:1.55}
+  .ans .mark{font-family:var(--mono);font-weight:700;margin-left:auto;opacity:0;transition:.12s}
+  .ans.locked{cursor:default}
+  .ans.correct{border-color:var(--green);background:var(--green-bg)}
+  .ans.correct .key{border-color:var(--green);color:var(--green);background:rgba(63,209,122,.12)}
+  .ans.correct .mark{opacity:1;color:var(--green)}
+  .ans.wrong{border-color:var(--red);background:var(--red-bg)}
+  .ans.wrong .key{border-color:var(--red);color:var(--red);background:rgba(255,93,93,.1)}
+  .ans.wrong .mark{opacity:1;color:var(--red)}
+  .ans.dim{opacity:.5}
+
+  .qfoot{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:30px}
+  .verdict{font-family:var(--mono);font-size:13px;letter-spacing:.04em;opacity:0;transition:.18s}
+  .verdict.show{opacity:1}
+  .verdict.ok{color:var(--green)} .verdict.no{color:var(--red)}
+  .verdict .txt{font-family:var(--sans)}
+
+  .btn{font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;border-radius:10px;
+    padding:11px 20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    transition:.13s;display:inline-flex;align-items:center;gap:9px;}
+  .btn:hover{border-color:var(--ink-faint)}
+  .btn.primary{background:var(--amber);color:#0e1116;border-color:var(--amber)}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn .kbd{font-family:var(--mono);font-size:10px;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:1px 5px;letter-spacing:.05em}
+
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+  .controls .right{display:flex;gap:10px}
+
+  .hint{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.04em;text-align:center;margin-top:20px}
+  .hint b{color:var(--ink-dim);font-weight:600}
+
+  /* ----- math rendering ----- */
+  .math{font-family:var(--serif)}
+  .math .var{font-style:italic}
+  .math .up{font-style:normal} /* upright (units, numbers, words) */
+  .frac{display:inline-flex;flex-direction:column;vertical-align:-0.55em;text-align:center;margin:0 .14em;white-space:nowrap}
+  .frac .n{display:block;padding:0 .35em;line-height:1.15}
+  .frac .d{display:block;padding:0 .35em;line-height:1.2;border-top:1.3px solid currentColor;margin-top:1px}
+  .sup{font-size:.72em;vertical-align:super;font-style:normal;line-height:0}
+  .sub{font-size:.72em;vertical-align:sub;font-style:normal;line-height:0}
+  .vec{position:relative;display:inline-block;white-space:nowrap}
+  .vec::after{content:"\\2192";position:absolute;left:50%;transform:translateX(-50%);top:-0.72em;font-size:.78em;font-style:normal;line-height:0}
+
+  .result-hero{text-align:center;padding:18px 0 8px}
+  .ring{position:relative;width:168px;height:168px;margin:0 auto 18px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:grid;place-items:center}
+  .ring .pct .big{font-family:var(--mono);font-size:42px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .ring .pct .lbl{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.1em;margin-top:4px}
+  .grade{font-size:20px;font-weight:680;margin-bottom:4px}
+  .result-hero .tally{font-family:var(--mono);font-size:13px;color:var(--ink-dim);letter-spacing:.04em}
+  .result-hero .tally .ok{color:var(--green)} .result-hero .tally .no{color:var(--red)}
+
+  .breakdown{margin-top:26px;display:flex;flex-direction:column;gap:8px}
+  .brow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 15px}
+  .brow .bn{font-family:var(--mono);font-size:12px;color:var(--amber);width:26px;flex:none}
+  .brow .bt{font-size:14px;font-weight:560;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow .bbar{flex:1.3;height:7px;background:var(--line-soft);border-radius:4px;overflow:hidden;max-width:200px}
+  .brow .bbar i{display:block;height:100%;background:var(--amber);border-radius:4px}
+  .brow .bsc{font-family:var(--mono);font-size:12px;color:var(--ink-dim);width:54px;text-align:right;flex:none}
+
+  .result-actions{display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+  .footnote{font-family:var(--mono);font-size:10px;color:var(--ink-faint);text-align:center;margin-top:40px;letter-spacing:.06em;line-height:1.7}
+
+  @media(max-width:480px){.qtext{font-size:17px}.lead h2{font-size:21px}.btn .kbd{display:none}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="brand">
+      <span class="code">SPH4U</span>
+      <div><h1>Physics Quiz Console</h1><div class="sub">Grade 12 · Units 1–7</div></div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+  <main id="root"></main>
+  <div class="footnote">
+    NELSON PHYSICS 12 — SELF-QUIZ + CHAPTER-REVIEW QUESTIONS · ANSWERS VERIFIED<br>
+    RUNS FULLY OFFLINE · NO DATA LEAVES THIS PAGE
+  </div>
+</div>
+
+<script>
+const DATA = [{"n":1,"title":"Kinematics","sections":"1.1–1.5","questions":[{"type":"mc","q":"Under what condition is the average velocity equal to the instantaneous velocity?","opts":["always","when an object is moving with constant velocity","when an object is moving with constant acceleration","never"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"The space shuttle accelerates to 28\\,162\\ km/h in 8.5\\ min during a launch. What is the average acceleration?","opts":["7.5\\ m/s^{2}","13\\ m/s^{2}","14\\ m/s^{2}","15\\ m/s^{2}"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"An object moving with initial speed v_{i} starts to slow down with an acceleration of magnitude a. How far does the object travel before stopping?","opts":["\\frac{-v_{i}^{2}}{2a}","\\frac{v_{i}^{2}}{2a}","\\frac{v_{i}}{2a}","\\frac{3v_{i}^{2}}{2a}"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"When adding multiple two-dimensional displacement vectors, which method is most appropriate to accurately determine the total displacement?","opts":["scale diagram method","trigonometric method","algebraic component method","magnitude adding method"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"For a car moving forward and then to the right, how does the average speed compare to the average velocity?","opts":["The average speed is larger because the distance is greater than the magnitude of the displacement.","The average velocity is larger because the magnitude of the displacement is greater than the distance.","They are equal because the time is the same for both.","The average speed is larger because the magnitude of the displacement is larger than the distance."],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A batter hits the ball in the air. The time the ball takes before it hits the ground depends on which of the following?","opts":["only the angle at which the ball is hit","the material from which the ball is made","only the initial speed with which the ball is hit","both the angle and the initial speed with which the ball is hit"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A person is swimming with the flow of a stream. The swimmer's speed relative to the stream is 1.5\\ km/h, and the stream's speed relative to the bank is 1.0\\ km/h. What is the speed of the swimmer relative to the bank?","opts":["0.5\\ km/h","1.0\\ km/h","1.5\\ km/h","2.5\\ km/h"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"The instantaneous velocity at a particular time is the slope of the displacement–time curve at that position.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"An object can be in free fall after it is dropped or after it is thrown upward.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"The addition of two displacement vectors depends on the order in which they are added.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"If the velocity vector of an object changes only in direction, the average acceleration is zero.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"For a ball thrown in a parabolic path, the y-component of the velocity at the highest point in its trajectory is equal to zero.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"A stone projected horizontally from a cliff will reach the ground faster than a stone dropped vertically down from the same cliff.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"The velocity of two cyclists relative to each other, if they are moving in the same direction with equal speed of 20\\ m/s, is zero.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"If \\vec{v}_{AB}=18.3\\ m/s\\ [S], then \\vec{v}_{BA}=-18.3\\ m/s\\ [N].","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"Which is true for both uniform velocity and uniform acceleration as depicted by velocity–time graphs?","opts":["The velocity–time graphs for both uniform velocity and uniform acceleration are always straight lines.","The velocity–time graphs for both are always parallel to the x-axis.","The velocity–time graphs for both are always parallel to the y-axis.","The velocity–time graphs for both are always perpendicular to the y-axis."],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"You are standing at the origin of a set of coordinate axes. You walk 4.0\\ m\\ [E] and then 4.0\\ m\\ [N]. What is your displacement?","opts":["5.7\\ m\\ [NW]","5.7\\ m\\ [NE]","8.0\\ m\\ [NW]","8.0\\ m\\ [NE]"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"You walk 10\\ m\\ [E\\ 30\\degree\\ N]. What are the horizontal and vertical components of your displacement, respectively?","opts":["9\\ m,\\ 5\\ m","5\\ m,\\ 9\\ m","5\\ m,\\ 5\\ m","9\\ m,\\ 9\\ m"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"The speed of an object moving in a straight line increases from 10\\ m/s to 20\\ m/s in 2\\ s. What is the average acceleration?","opts":["5\\ m/s^{2} in the direction of motion of the object","5\\ m/s^{2} in the direction perpendicular to the motion of the object","5\\ m/s^{2} in the direction opposite to the motion of the object","\\sqrt{5}\\ m/s^{2} in the direction of motion of the object"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"The motion of a projectile is described in a coordinate system. At a particular instant, the magnitude of the horizontal component of velocity is 5\\ m/s and the magnitude of the vertical component of velocity is 8\\ m/s. Which is correct about the object?","opts":["The projectile is at its maximum height.","The projectile is about to hit the ground.","The projectile is ascending.","The projectile has hit the ground."],"ans":2,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"A river flows with velocity 8\\ m/s\\ [N] relative to the bank. A boat travels with a velocity of 6\\ m/s\\ [E] relative to the river. What is the magnitude of the velocity of the boat relative to the bank?","opts":["8\\ m/s","10\\ m/s","12\\ m/s","14\\ m/s"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"Speed is always a positive quantity or zero, but never negative.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"Average speed is the sum of all instantaneous speeds.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"Velocity is the slope of the position–time graph, and acceleration is the slope of the velocity–time graph.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When a moving object starts to slow down on a straight track, the average acceleration of the object at any time interval after it starts slowing down is positive.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When two displacement vectors of equal magnitude are aligned opposite to each other, the resultant displacement is zero.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"The average velocity of an object is always greater than or equal to the average speed.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"A ball thrown horizontally from a cliff is an example of projectile motion.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"Two students running toward each other with the same speed have the same velocity vector relative to each other.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"You toss a ball vertically and step aside; it rises and falls along the same path and hits the ground. Because the ball reverses direction, it undergoes two-dimensional motion.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The magnitude of the velocity of that same ball just before landing is greater than the magnitude of its initial velocity upon leaving your hand.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The acceleration of that ball at the top of its flight is zero.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The time for that ball to rise equals the time for it to fall.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"A jogger running four laps around a circular track at 4.5 m/s undergoes motion with constant velocity.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The slope of the tangent to a curved line on a position–time graph gives the instantaneous velocity.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Megametres per hour per day is a possible unit of acceleration.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"A model rocket launched in a vacuum chamber at an angle of 45° above the horizontal undergoes projectile motion.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"If v⃗_AB = 8.5 m/s [E], then v⃗_BA = –8.5 m/s [W].","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"For a projectile (negligible air resistance), the horizontal component of velocity stays constant throughout the flight.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"At terminal speed, the acceleration of an object falling vertically through air is zero.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A car with an initial velocity of 25 m/s [E] experiences an average acceleration of 2.5 m/s² [W] for 2.0 × 10¹ s. At the end of this interval, the velocity is","opts":["5.0 × 10¹ m/s [W]","0.0 m/s","25 m/s [W]","75 m/s [W]","50 m/s [E]"],"ans":2,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A projectile is launched at 30 m/s at 40° above the horizontal on level ground. The horizontal component of its initial velocity is closest to","opts":["30 m/s","23 m/s","19 m/s","15 m/s","0 m/s"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"For a projectile launched over level ground, the launch angle that produces the maximum range is","opts":["30°","45°","60°","75°","90°"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"An object is dropped from rest. After 3.0 s of free fall (g = 9.8 m/s²), its speed is approximately","opts":["9.8 m/s","19.6 m/s","29 m/s","44 m/s","98 m/s"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A car travelling at 20 m/s [E] speeds up to 30 m/s [E] in 5.0 s. Its average acceleration is","opts":["2.0 m/s² [E]","2.0 m/s² [W]","10 m/s² [E]","50 m/s² [E]","0.40 m/s² [E]"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"Which pair of quantities are BOTH vectors?","opts":["speed and distance","displacement and velocity","mass and time","distance and acceleration","speed and acceleration"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A boat heads straight across a river at 4.0 m/s while the current carries it downstream at 3.0 m/s. The boat's speed relative to the ground is","opts":["1.0 m/s","3.5 m/s","5.0 m/s","7.0 m/s","12 m/s"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"At the highest point of a projectile's trajectory (launched at an angle, no air resistance), its acceleration is","opts":["zero","9.8 m/s² directed upward","9.8 m/s² directed downward","equal to its launch speed","horizontal"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"Convert 108 km/h to metres per second.","opts":["10.8 m/s","30 m/s","36 m/s","60 m/s","300 m/s"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"On a velocity–time graph, the quantity represented by the area between the line and the time axis is","opts":["acceleration","displacement","speed","force","jerk"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"}]},{"n":2,"title":"Dynamics","sections":"2.1–2.5","questions":[{"type":"mc","q":"A pitcher throws a fastball. After the ball has left the pitcher's hand and is moving through the air, which forces are acting on the baseball?","opts":["the force from the throw and the downward force of gravity","the force from the throw, a force exerted by the air, and the downward force of gravity","a force exerted by the air and a force from the throw","a force exerted by the air and the downward force of gravity"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A person with a mass of 62\\ kg is in an elevator moving at a constant velocity of 2.3\\ m/s\\ [up]. What is the magnitude of the net force acting on the person?","opts":["0\\ N","610\\ N","620\\ N","6100\\ N"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"When the net force acting on an object is doubled, the effect on the acceleration of the object will be","opts":["tripled","doubled","quartered","constant"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A force of 9.0\\ N exerted by a rope pulls a block with a mass of 4.5\\ kg. The block is resting on a smooth surface. What is the force of reaction exerted by the block on the rope?","opts":["4.5\\ N","9.0\\ N","41\\ N","44\\ N"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"An object is suspended from a spring balance in an elevator. The reading is 240\\ N when the elevator is at rest. The spring balance reading changes to 220\\ N. Which describes how the elevator is moving?","opts":["downward with constant speed","downward with decreasing speed","downward with increasing speed","upward with increasing speed"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A child with mass m is sliding down a slide that is inclined at an angle of \\theta above the horizontal. The magnitude of the normal force on the child is","opts":["mg\\tan\\theta","mg\\sin\\theta","mg\\cos\\theta","mg"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A horizontal force of 95.0\\ N is applied to a 60.0\\ kg crate on a rough, level surface. The crate accelerates at 1.20\\ m/s^{2}. What is the magnitude of the force of kinetic friction acting on the crate?","opts":["16.0\\ N","23.0\\ N","33.0\\ N","45.0\\ N"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"When the normal force is doubled, the coefficient of friction is","opts":["halved","doubled","quadrupled","unchanged"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"When you jump up in the air, the net force on you is equal to the force of air resistance.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"A golf ball on the Moon has the same inertia as it has on Earth.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"According to Newton's third law of motion, the forces of action and reaction always act on the same body and balance each other.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"In a tug-of-war between two athletes, each pulls on the rope with a force of 300\\ N. The tension in the rope is 600\\ N.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"A block with a mass of 0.10\\ kg is held against a wall by applying a horizontal force of 5.0\\ N on the block. The magnitude of the frictional force acting on the block is 0.98\\ N.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"On a rainy day, it can be dangerous to drive a car at high speed, because the rain on the road surface increases the coefficients of friction.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"Downhill skiers go into a crouching position to increase air resistance and decrease speed.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"When a body is at rest, the net force acting on it is","opts":["maximum","zero","minimum","constant"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"The inertia of an object is directly proportional to its","opts":["mass","velocity","acceleration","speed"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"When a constant net force acts on an object, which quantity remains constant?","opts":["velocity","displacement","acceleration","momentum"],"ans":2,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"Action and reaction forces","opts":["act on two different objects","have the same direction","have unequal magnitude","always cancel each other out"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"A 5.0\\ kg object undergoes an acceleration of 2.0\\ m/s^{2}. What is the magnitude of the resultant force acting on the object?","opts":["0\\ N","2.0\\ N","5.0\\ N","1.0\\times10^{1}\\ N"],"ans":3,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"The tension in a cable supporting a beam at a construction site is less than the weight of the beam. The beam may be","opts":["going up or down with non-uniform velocity","going up with increasing velocity","going down with decreasing velocity","going down with increasing acceleration"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"A 2.0\\ kg mass sits at rest on a plane inclined at 30.0\\degree from the horizontal. The coefficient of static friction is 0.70. What is the frictional force on the mass?","opts":["5.9\\ N","6.9\\ N","8.5\\ N","9.8\\ N"],"ans":3,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"A bicyclist brakes suddenly, and the wheels skid across the ground. The force of friction between the wheels and the ground acts","opts":["backward on the front wheels and forward on the rear wheels","forward on the front wheels and backward on the rear wheels","backward on both wheels","forward on both wheels"],"ans":2,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"A snowboarder is sliding down a frictionless hill inclined at an angle of \\theta to the horizontal. What is the acceleration of the snowboarder?","opts":["g\\tan\\theta","g\\sin\\theta","g\\cos\\theta","g"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"If only three forces of equal magnitude act on an object, the object must have a non-zero net force.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When a non-zero net force acts on an object, the object will speed up in the direction of the net force.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When you pull up on an object at rest on a horizontal surface, you decrease the normal force on the object but not the weight of the object.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When a skater bumps into the boards in an arena, first the skater exerts a force on the boards, and then the boards exert an equal and opposite reaction force on the skater.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"In an elevator with an acceleration of 0.20g up, the force exerted on the floor by a passenger of mass m is 1.2mg.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When a person walks on a rough surface, the frictional force exerted by the surface on the person is opposite to the direction of the person's motion.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When you are sliding down a hill on a snowboard, the normal force on you is larger in magnitude than the force of gravity.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When two objects slip over each other, the force of friction between them is called static friction.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"The magnitude of the frictional force depends on the nature of the two surfaces in contact.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"One advantage of a linear actuator over manual labour is that a linear actuator can apply the same force each time.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"When a ball is rising upward after you toss it vertically, the net force on the ball is equal to the force of gravity on the ball. (Neglect air resistance.)","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"You pull horizontally on a rope attached to a wall hook with a force of 16 N. If you pull with the same magnitude on a string held firmly by a friend, the tension in the string is 32 N.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"A grocery cart at rest experiences a normal force of 155 N. You then push on the handle with a force directed 25° below the horizontal. The normal force is now less than 155 N.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"It is impossible for an object to be travelling eastward while experiencing a westward net force.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"It is possible for the sum of three vector forces of equal magnitude to be zero.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Static friction is always greater than kinetic friction.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"One possible SI unit of weight is the kilogram.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Viscosity and air resistance are both types of friction involving fluids.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Fictitious forces must be invented to explain observations whenever the chosen frame of reference is in motion.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The maximum force of static friction is given by μ_S F_N, where F_N is the normal force.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A person of mass 65 kg is ascending an escalator at a constant velocity of 2.5 m/s [22° above the horizontal]. The magnitude of the net force acting on the person is","opts":["0 N","6.4 × 10² N","5.9 × 10² N","2.4 × 10² N","1.6 × 10² N"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"On a windy day, a quarterback throws a football into the wind. After the ball has left his hand, the correct list of force(s) acting on the ball is","opts":["a force from the throw and the downward force of gravity","a force from the throw, a force exerted by the air, and the downward force of gravity","a force exerted by the air and a force from the throw","a force exerted by the air and the downward force of gravity","the downward force of gravity"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A skier of mass m slides down a snowy slope inclined at angle φ above the horizontal. The magnitude of the normal force on the skier is","opts":["mg tan φ","mg cos φ","mg sin φ","mg","zero"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A soft-drink can rests on a table. If Earth's force of gravity on the can is the action force, the reaction force is","opts":["an upward normal force exerted by the table on the can","a downward gravitational force exerted by Earth on the table","a downward normal force exerted on the table by the can","an upward force of gravity on Earth by the can","none of these"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The coefficients of friction between a 9.5 kg box and the floor are μ_S = 0.65 and μ_K = 0.49. The box is stationary. The minimum horizontal force that would set the box into motion is","opts":["93 N","61 N","46 N","6.2 N","4.7 N"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A 5.0 kg object on a horizontal frictionless surface experiences a net horizontal force of 20 N. Its acceleration is","opts":["0.25 m/s²","4.0 m/s²","15 m/s²","25 m/s²","100 m/s²"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The weight of a 10 kg object near Earth's surface (g = 9.8 N/kg) is approximately","opts":["1.0 N","9.8 N","49 N","98 N","980 N"],"ans":3,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"Newton's first law is also known as the","opts":["law of action–reaction","law of universal gravitation","law of inertia","law of conservation of momentum","law of friction"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A box rests on a horizontal floor. The normal force on the box from the floor is best described as the reaction (Newton's third law) partner of","opts":["the weight of the box","the force the box exerts on the floor","the friction on the box","the air pressure on the box","gravity on Earth from the box"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"In an accelerating (non-inertial) frame, the apparent force invented to explain an observed acceleration is called a","opts":["normal force","tension force","fictitious force","centripetal force","gravitational force"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"}]},{"n":3,"title":"Circular Motion","sections":"3.1–3.4","questions":[{"type":"mc","q":"How does the acceleration of a non-inertial frame of reference cause objects in the frame to move?","opts":["in a straight line","at a constant velocity","as if a force were acting on them","as if they remained at rest"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"In addition to the radius of an object's path, what variable do you need in order to calculate an object's centripetal acceleration?","opts":["the object's direction","the object's mass","the object's period","the object's circumference"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"An object in uniform circular motion with speed v experiences a centripetal force, F_{c}. What value of F_{c} is needed if the radius of the path is halved and the velocity is kept the same?","opts":["\\frac{F_{c}}{4}","\\frac{F_{c}}{2}","2F_{c}","4F_{c}"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"Which particle experiences the largest centripetal force in a centrifuge?","opts":["a 0.05\\ g particle at a distance of 2\\ cm from the centre","a 0.05\\ g particle at a distance of 5\\ cm from the centre","a 0.1\\ g particle at a distance of 2\\ cm from the centre","a 0.1\\ g particle at a distance of 5\\ cm from the centre"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A 30.0\\ kg mass is attached to the end of a light wooden stick of length 1.0\\ m and swung around in a vertical circle at a constant speed of 12\\ m/s. What is the maximum tension in the stick?","opts":["2.9\\times10^{2}\\ N","4.0\\times10^{3}\\ N","4.3\\times10^{3}\\ N","4.6\\times10^{3}\\ N"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A car moves around a banked curve at a constant speed over black ice with virtually no friction. What causes the car to accelerate?","opts":["the normal force","gravity","the horizontal component of the normal force","the vertical component of the normal force"],"ans":2,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"When will a bathroom scale with nothing on it read zero?","opts":["on the ground","in an elevator moving up","in an elevator moving down","in space"],"ans":3,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"A cart on a roller coaster is upside down at the top of a clothoid loop. At this point, the riders feel weightless. The radius of the loop at the top is 10.0\\ m. What is the speed of the cart?","opts":["7.0\\ m/s","9.9\\ m/s","14\\ m/s","98\\ m/s"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"During free fall, the apparent weight is zero because there is no force of gravity acting on the objects.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"For two objects moving in the same circular path with different speeds, the faster object experiences less centripetal acceleration.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"When two objects move in the same circular path with the same speed, the heavier object requires a greater centripetal force.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"Earth's surface is an example of a rotating non-inertial frame of reference.","opts":["True","False"],"ans":0,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"tf","q":"The effect of the Coriolis force is very noticeable on everyday objects moving along Earth's surface.","opts":["True","False"],"ans":1,"tag":"[Textbook · Self-Quiz]","math":true,"src":"newbook"},{"type":"mc","q":"Which of the following describes an inertial frame of reference?","opts":["one in which Newton's first law of motion holds true","one in which Newton's first law of motion does not apply","one in which Newton's second law of motion no longer applies","one in which Newton's third law of motion no longer applies"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"Which of the following is an example of a non-inertial frame of reference?","opts":["a spinning centrifuge","a digital clock on a moving bus","an airplane moving with a constant velocity","a stationary DVD"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"Which of the following describes an object that follows a circular path at a constant speed?","opts":["inertial motion","uniform circular motion","motion with constant acceleration","motion with constant velocity"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"Which of the following would result if a tetherball on a rope came off the rope midway through its path around the pole?","opts":["The ball would continue its circular path around the pole, eventually dropping with the force of gravity.","The ball would fly away from the pole in the straight-line direction it was travelling at the moment it came off the rope.","The ball would drop to the ground at the moment it came off the rope.","The ball would continue to move in its circular path around the pole but with a decreasing radius."],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"In which of the following directions is the centripetal force acting on an object undergoing circular motion?","opts":["in a straight line away from the centre of the object's path","in a straight line away from the object at a 90\\degree angle","toward the centre of the circular path","along the object's path"],"ans":2,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"mc","q":"Which of the following causes merry-go-round riders to feel as if they are being pushed away from the centre of the ride?","opts":["being in an inertial reference frame","the Coriolis force","centripetal acceleration","centrifugal force"],"ans":3,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"An amusement park ride moving down with a constant velocity is an example of a non-inertial frame of reference.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"The law of inertia does not hold in a non-inertial frame of reference.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"The direction of centripetal acceleration for a car on a banked curve is always down the incline parallel to the road surface.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"The magnitude of an object's centripetal acceleration increases with the mass, the radius of the circular path, and the velocity of the object.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"An observer looking down on a passenger in a car driving around a sharp curve would see that the passenger is being pushed by the car in the direction of the curve.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"The Moon is not an example of an object in uniform circular motion.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"Objects moving in a rotating frame of reference experience a force parallel to the velocity of the object in the rotating frame.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"A Foucault pendulum demonstrates that Earth is not a rotating frame of reference.","opts":["True","False"],"ans":1,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"A roller coaster car in free fall has no apparent weight.","opts":["True","False"],"ans":0,"tag":"[Textbook · Chapter Review]","math":true,"src":"newbook"},{"type":"tf","q":"A body in uniform circular motion experiences acceleration that is constant in magnitude.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Centripetal acceleration is in a direction tangential to the path of the object in motion.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"At constant speed the centripetal acceleration is inversely proportional to the orbital radius; yet at a constant period of revolution it is directly proportional to the orbital radius.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The centrifugal force on an object in uniform circular motion is, as required by Newton's first law, directed toward the centre of the circle.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Centripetal force is a fundamental force of nature that applies to all objects in circular motion.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"It is possible for static friction to be the sole force producing centripetal acceleration in a moving object.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The centripetal and centrifugal forces are an action–reaction pair for an object in uniform circular motion.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"For uniform circular motion, the net force on the object points toward the centre of the circle.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"Doubling the speed of an object in uniform circular motion (same radius) doubles its centripetal acceleration.","opts":["True","False"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"An object can move in a circle at constant speed and still be accelerating.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"You whirl a rubber stopper of mass m in a vertical circle at a high constant speed. At the TOP of the circle, the net force that causes acceleration is","opts":["horizontal and greater in magnitude than mg","horizontal and lower in magnitude than mg","vertically downward and greater in magnitude than mg","vertically downward and lower in magnitude than mg","vertical and equal in magnitude to mg"],"ans":2,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"At the BOTTOM of the circle for this same stopper, the net force that causes acceleration is","opts":["horizontal and greater in magnitude than mg","horizontal and lower in magnitude than mg","vertically upward and greater in magnitude than mg","vertically upward and lower in magnitude than mg","vertical and equal in magnitude to mg"],"ans":2,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"You reduce the speed so the stopper barely makes it over the top of the circle. At the highest point, the net force toward the centre is","opts":["horizontal and greater in magnitude than mg","horizontal and lower in magnitude than mg","vertically downward and greater in magnitude than mg","vertically downward and lower in magnitude than mg","vertical and equal in magnitude to mg"],"ans":4,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"You are a passenger in a car making a right turn on level ground; the instantaneous velocity points north. The direction of the centrifugal force you feel is","opts":["west","northwest","north","northeast","east"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The centripetal acceleration of an object moving at speed v in a circle of radius r is","opts":["v r","v/r","v²/r","r/v²","v²r"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A 0.50 kg ball moves in a circle of radius 2.0 m at a constant speed of 4.0 m/s. The centripetal force on it is","opts":["1.0 N","2.0 N","4.0 N","8.0 N","16 N"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"If the radius of a circular path is doubled while the speed is kept constant, the centripetal acceleration is","opts":["doubled","halved","quadrupled","quartered","unchanged"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The period T of an object in uniform circular motion is related to its frequency f by","opts":["T = f","T = 1/f","T = 2f","T = f²","T = 2πf"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"For a car rounding a flat (unbanked) curve, the force that provides the centripetal acceleration is","opts":["the normal force","gravity","static friction between tires and road","tension","the centrifugal force"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A point on the edge of a wheel completes 2.0 revolutions per second. Its frequency is 2.0 Hz, so its period is","opts":["0.50 s","1.0 s","2.0 s","4.0 s","6.28 s"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"}]},{"n":4,"title":"Work and Energy","sections":"4.1–4.5","questions":[{"type":"tf","q":"If friction is negligible, the work done in raising a pen 25 cm is the same whether it is raised vertically or along a path inclined at some angle to the horizontal.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"As you walk along a horizontal floor carrying a backpack at constant height, the work done by gravity on the backpack is negative.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"You come to a complete stop to talk to a friend. As you slow down, the work you do on the backpack is zero.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"An eraser falls from rest from a desktop. As it falls, its kinetic energy increases in proportion to the square of its speed, and its gravitational potential energy decreases in proportion to the square of the distance fallen.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"A ball bouncing off a floor never reaches the height from which it was dropped. This does not refute conservation of energy, because the ball and floor are not an isolated system.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Thermal energy is the same as internal energy, whereas heat is the transfer of energy from a warmer object to a cooler one.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"In a horizontal mass–spring system undergoing SHM, the maximum speed of the mass occurs when the elastic potential energy is at a minimum.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The work done by a force perpendicular to an object's displacement is zero.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"Kinetic energy is a vector quantity.","opts":["True","False"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"The work–energy theorem states that the net work done on an object equals its change in kinetic energy.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A child pulls a sleigh up an incline of angle θ and length L. The work done by GRAVITY on the sleigh during this motion is","opts":["mgL cos θ","mgL sin θ","–mgL cos θ","–mgL sin θ","none of these"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A 2.0 kg object moves at 3.0 m/s. Its kinetic energy is","opts":["3.0 J","6.0 J","9.0 J","12 J","18 J"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"How much work is done lifting a 5.0 kg box 2.0 m vertically at constant velocity (g = 9.8 m/s²)?","opts":["10 J","49 J","98 J","196 J","490 J"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"If the speed of a moving object is doubled, its kinetic energy","opts":["stays the same","doubles","triples","quadruples","is halved"],"ans":3,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The elastic potential energy stored in a spring of force constant k stretched a distance x is","opts":["kx","½kx","kx²","½kx²","2kx²"],"ans":3,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A 0.50 kg ball is held 4.0 m above the ground (g = 9.8 m/s²). Its gravitational potential energy relative to the ground is","opts":["2.0 J","9.8 J","19.6 J","20 J","39.2 J"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"When positive work is done by the net force on an object, the object's kinetic energy","opts":["decreases","increases","stays constant","becomes zero","becomes negative"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A spring obeys Hooke's law F = kx. Doubling the stretch x will","opts":["halve the force","double the force","quadruple the force","leave the force unchanged","triple the force"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The SI unit of work and energy is the","opts":["newton","watt","joule","pascal","newton-second"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A 1200 kg car moving at 20 m/s has a kinetic energy closest to","opts":["2.4 × 10⁴ J","1.2 × 10⁴ J","2.4 × 10⁵ J","4.8 × 10⁵ J","2.4 × 10⁶ J"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"}]},{"n":5,"title":"Momentum and Collisions","sections":"5.1–5.4","questions":[{"type":"tf","q":"The impulse you give to a child on a swing to start the child moving is equal in magnitude, but opposite in direction, to the child's change in momentum.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Newton's second law can be written both as ΣF⃗ = ma⃗ and ΣF⃗ = Δp⃗/Δt.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"If you have developed your follow-through when playing tennis, you have increased the force you are able to apply as you swing the racket.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"If a small car (mass m_S, speed v_S) has momentum equal in magnitude to a large car (mass m_B, speed v_B), then the two cars have equal kinetic energies.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"When a snowball hits a tree and sticks, the momentum of the snowball is not conserved because the collision is completely inelastic.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Elastic collisions are more likely to occur between atoms and molecules than between macroscopic objects.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"In an interaction involving an isolated system, it is impossible for the final kinetic energy to be greater than the initial kinetic energy.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Momentum is a vector quantity.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"In a completely inelastic collision, the two objects move together with a common velocity after colliding.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"In any collision within an isolated system, total momentum is conserved.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"If an arrow's speed and mass are both doubled, its momentum and kinetic energy are increased respectively by factors of","opts":["2 and 2","2 and 4","4 and 4","4 and 8","8 and 8"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The area under the line on a force–time graph indicates","opts":["the impulse","the change in momentum","the product of the average force and the time interval during which the force is applied","all of these","none of these"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"When you catch a fast-moving baseball, your hand hurts less if you move it in the same direction as the ball because","opts":["the change in momentum of the ball is less","the change in kinetic energy of the ball is less","the time interval of the interaction is less","the time interval of the interaction is greater","the impulse on the ball is greater"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"When you increase your kinetic energy while jogging by a factor of 2, your momentum","opts":["changes by a factor of ½","increases by a factor of √2","increases by a factor of 2","increases by a factor of 4","increases by an amount that cannot be determined"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A rubber bullet R and a metal bullet M of equal mass strike a target T at the same speed. M penetrates and stops inside; R bounces off. Which statement is true?","opts":["M and R exert the same impulse on T","M exerts a greater impulse on T than R does","R exerts a greater impulse on T than M does","The magnitudes of the change in momentum of M and R are equal","none of these"],"ans":2,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A glider of mass m moves left at speed v and collides head-on (completely inelastically) with a glider of twice its mass moving right at half its speed. After the collision the combined speed is","opts":["0","v/3","v/2","2v","v"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The SI unit of impulse is equivalent to the SI unit of","opts":["energy","force","momentum","power","acceleration"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A 2.0 kg object moves at 5.0 m/s [E]. Its momentum is","opts":["2.5 kg·m/s [E]","7.0 kg·m/s [E]","10 kg·m/s [E]","25 kg·m/s [E]","50 kg·m/s [E]"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A 1500 kg car moving at 10 m/s collides and sticks to a stationary 1500 kg car. The common velocity just after collision is","opts":["2.5 m/s","5.0 m/s","7.5 m/s","10 m/s","20 m/s"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"Which quantity is conserved in BOTH elastic and inelastic collisions?","opts":["kinetic energy","momentum only","kinetic energy only","thermal energy","mechanical energy"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"}]},{"n":6,"title":"Electric Charges and Electric Fields","sections":"6.1–6.5","questions":[{"type":"tf","q":"If a charge q exerts a force of attraction of magnitude F on a charge –2q, then the charge –2q exerts a force of attraction of magnitude 2F on the charge q.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The only difference between electric and gravitational forces is that the electric force is larger.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The electric field at the surface of a conductor in static equilibrium is perpendicular to the surface of the conductor.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Electric field lines indicate the path that charged particles will follow near another charged object.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"It is safe to stay in your car during a lightning storm because the tires act as insulators.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The acceleration experienced by two small charges as they start from rest and move apart is inversely proportional to the square of the distance between them.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The electric field points away from a positive point charge and toward a negative point charge.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"The electric field inside a charged hollow conductor in static equilibrium is zero.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"Electric field lines can cross one another.","opts":["True","False"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"The electric field between two oppositely charged parallel plates is uniform (except near the edges).","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"Comparing the force of attraction between an electron and a proton due to the electric force and gravity, one concludes that","opts":["the gravitational force is a lot stronger","the electric force is a lot stronger","the two forces are the same","they cannot be compared","the electric force is slightly stronger"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"Two small charged spheres each feel a force of magnitude F from the other. The charge on one sphere is doubled and the distance between centres is tripled. The new force magnitude on each sphere is","opts":["2F","F/3","2F/3","F/9","2F/9"],"ans":4,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The electric field due to a small charged object is 12 N/C at 3.0 m from the charge. The field 6.0 m away from the charge is","opts":["36 N/C","12 N/C","6.0 N/C","4.0 N/C","3.0 N/C"],"ans":4,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"A neutral conductor is placed near a positively charged object. The electric field INSIDE the neutral conductor is","opts":["perpendicular to the surface","zero","directed toward the negative charge","stronger than the field at the surface","none of these"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"Two isolated electrons start from rest and move apart. As the distance between them increases,","opts":["the velocity increases and the acceleration is constant","the velocity increases and the acceleration decreases","the velocity decreases and the acceleration is constant","the velocity increases and the acceleration increases","the velocity is constant and the acceleration is constant"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The magnitude of the electric field at a point is defined as","opts":["the force per unit charge (F/q)","the charge per unit force (q/F)","the product of force and charge (Fq)","work per unit charge (W/q)","charge times distance"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"If the distance from a point charge is doubled, the magnitude of its electric field becomes","opts":["twice as large","half as large","four times as large","one-quarter as large","unchanged"],"ans":3,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The electric potential energy of a system of two like (same-sign) charges, as they are brought closer together,","opts":["increases","decreases","stays the same","becomes zero","becomes negative"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The total charge on an object that has 5 excess electrons (e = 1.602 × 10⁻¹⁹ C) is approximately","opts":["8.0 × 10⁻¹⁹ C","1.6 × 10⁻¹⁹ C","3.2 × 10⁻¹⁹ C","8.0 × 10⁻¹⁸ C","1.6 × 10⁻¹⁸ C"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The potential difference between two parallel plates separated by distance d with a uniform field ε between them is","opts":["ε/d","εd","d/ε","ε·d²","ε + d"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"}]},{"n":7,"title":"Magnetic Fields and Electromagnetism","sections":"7.1–7.3","questions":[{"type":"tf","q":"A charge moving perpendicular to a uniform magnetic field experiences a force, but its speed does not change.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"When a charged particle is fired into and perpendicular to a uniform magnetic field, it moves along a circular path until it escapes the field.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The force on a conductor in a uniform magnetic field is perpendicular to both the current in the conductor and the magnetic field.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Reversing the direction of the current in a conductor in a uniform magnetic field reverses the direction of the force on the conductor.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The magnetic field on the outside of a coaxial cable is proportional to the current in the cable.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"The magnetic field inside a long, straight coil with many closely packed turns is essentially uniform.","opts":["True","False"],"ans":0,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"It is possible to shield against gravitational, electric, and magnetic fields.","opts":["True","False"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"tf","q":"Magnetic field lines never cross one another.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"A charged particle moving parallel to a magnetic field experiences zero magnetic force.","opts":["True","False"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"tf","q":"Like magnetic poles attract and unlike poles repel.","opts":["True","False"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A charged particle is placed into a uniform magnetic field with an initial velocity of zero. If no electric or gravitational forces act on it, then it","opts":["accelerates straight forward","does not move","moves in a circle","moves at constant speed","none of these"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"Particles with the same initial velocity and charge pass into and perpendicular to a uniform magnetic field. Then","opts":["the radius of curvature is the same for each particle","the radius of curvature is greater for the more massive particles","the radius of curvature is greater for the less massive particles","all the particles spiral with decreasing radius","none of these"],"ans":1,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The magnitude of the magnetic field a distance r from a long straight conductor with current I is B. The field has magnitude 2B if the current is tripled at a distance of","opts":["2r/3","2r","3r","3r/2","none of these"],"ans":3,"tag":"[Textbook]","math":false,"src":"orig"},{"type":"mc","q":"The magnetic force on a charge q moving with speed v perpendicular to a field B is","opts":["qvB","qv/B","qB/v","q/(vB)","vB/q"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A proton moves to the right (east) through a magnetic field directed into the page. The magnetic force on the proton is directed","opts":["into the page","out of the page","upward (north)","downward (south)","to the left (west)"],"ans":2,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"The magnetic force on a current-carrying conductor of length L in a field B at angle θ to the field is","opts":["BIL sin θ","BIL cos θ","BIL tan θ","BIL","BI/L"],"ans":0,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A wire carrying current parallel to a uniform magnetic field experiences a magnetic force that is","opts":["maximum","zero","perpendicular to the wire","equal to BIL","directed along the wire"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"If the speed of a charged particle moving perpendicular to a uniform magnetic field is doubled (same field), the radius of its circular path","opts":["is halved","doubles","quadruples","stays the same","becomes one-quarter"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"A mass spectrometer separates ions of the same charge and speed according to their","opts":["colour","mass (charge-to-mass ratio)","temperature","electric potential","frequency"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"},{"type":"mc","q":"Doubling the current in a long straight wire while keeping the distance fixed will cause the magnetic field at that distance to","opts":["halve","double","quadruple","stay the same","become zero"],"ans":1,"tag":"[Matched]","math":false,"src":"orig"}]}];
+
+/* ============ MATH RENDERER ============
+   Supports: \frac{a}{b}, x^{...}, x_{...}, \vec{...}, and macros
+   (\times \cdot \theta \mu \pi \le \ge \degree \approx \pm \Delta \omega \alpha \sqrt{...})
+   Plain text passes through; units/words rendered upright, single letters italic. */
+const MACROS = {
+  '\\times':'\u00D7','\\cdot':'\u22C5','\\theta':'\u03B8','\\mu':'\u03BC','\\pi':'\u03C0',
+  '\\le':'\u2264','\\ge':'\u2265','\\degree':'\u00B0','\\approx':'\u2248','\\pm':'\u00B1',
+  '\\Delta':'\u0394','\\omega':'\u03C9','\\alpha':'\u03B1','\\circ':'\u00B0','\\,':'\u2009'
+};
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// read a {...} group starting at i (i points at '{'); returns [content, nextIndex]
+function readGroup(s,i){
+  let depth=0,j=i,buf='';
+  for(;j<s.length;j++){
+    const c=s[j];
+    if(c==='{'){depth++; if(depth===1) continue;}
+    if(c==='}'){depth--; if(depth===0){j++;break;}}
+    buf+=c;
+  }
+  return [buf,j];
+}
+function renderMath(src){
+  let out='', i=0;
+  while(i<src.length){
+    const c=src[i];
+    if(c==='\\'){
+      // macro or \frac/\vec/\sqrt
+      if(src.startsWith('\\frac',i)){
+        let k=i+5; while(src[k]===' ')k++;
+        const [num,k2]=readGroup(src,k); let k3=k2; while(src[k3]===' ')k3++;
+        const [den,k4]=readGroup(src,k3);
+        out+='<span class="frac"><span class="n">'+renderMath(num)+'</span><span class="d">'+renderMath(den)+'</span></span>';
+        i=k4; continue;
+      }
+      if(src.startsWith('\\vec',i)){
+        let k=i+4; while(src[k]===' ')k++;
+        const [inner,k2]=readGroup(src,k);
+        out+='<span class="vec">'+renderMath(inner)+'</span>'; i=k2; continue;
+      }
+      if(src.startsWith('\\sqrt',i)){
+        let k=i+5; while(src[k]===' ')k++;
+        const [inner,k2]=readGroup(src,k);
+        out+='\u221A<span style="border-top:1.2px solid currentColor;padding-top:1px">'+renderMath(inner)+'</span>'; i=k2; continue;
+      }
+      // generic macro
+      let m=null;
+      for(const key of Object.keys(MACROS)){ if(src.startsWith(key,i)){m=key;break;} }
+      if(m){ out+='<span class="up">'+MACROS[m]+'</span>'; i+=m.length; continue; }
+      out+='\\'; i++; continue;
+    }
+    if(c==='^'){
+      let k=i+1, content;
+      if(src[k]==='{'){ const [g,k2]=readGroup(src,k); content=g; i=k2; }
+      else { content=src[k]||''; i=k+1; }
+      out+='<span class="sup">'+renderMath(content)+'</span>'; continue;
+    }
+    if(c==='_'){
+      let k=i+1, content;
+      if(src[k]==='{'){ const [g,k2]=readGroup(src,k); content=g; i=k2; }
+      else { content=src[k]||''; i=k+1; }
+      out+='<span class="sub">'+renderMath(content)+'</span>'; continue;
+    }
+    // a run of plain text until next special char
+    let j=i, run='';
+    while(j<src.length && !'\\^_'.includes(src[j])) { run+=src[j]; j++; }
+    out += styleRun(run); i=j;
+  }
+  return out;
+}
+// upright for multi-letter words, digits, units, spaces, punctuation; italic for lone variable letters
+const PROSE1 = new Set(['a','A','I']); // single-letter English words, not variables
+function styleRun(t){
+  let res='';
+  const re=/([A-Za-z]+)|([^A-Za-z]+)/g; let mm;
+  while((mm=re.exec(t))){
+    if(mm[1]!==undefined){
+      const w=mm[1];
+      if(w.length===1 && !PROSE1.has(w)){ res+='<span class="var">'+esc(w)+'</span>'; }  // italic variable
+      else { res+='<span class="up">'+esc(w)+'</span>'; }                                   // upright word/article/unit
+    } else {
+      res+='<span class="up">'+esc(mm[2])+'</span>';
+    }
+  }
+  return res;
+}
+// Decide if a string needs math rendering; if math flag false, just escape & keep plain.
+function renderText(s, isMath){
+  if(!isMath){
+    // still upgrade a few inline patterns so non-tagged text looks right:
+    // superscripts like m/s2 -> m/s², 10^1 etc. handled lightly:
+    return esc(s);
+  }
+  return '<span class="math">'+renderMath(s)+'</span>';
+}
+
+const LETTERS=["A","B","C","D","E"];
+const KEYNAMES={tf:["T","F"], mc:LETTERS};
+const GRAND=DATA.reduce((s,u)=>s+u.questions.length,0);
+document.getElementById('meta').innerHTML='QUESTION&nbsp;BANK&nbsp;·&nbsp;'+GRAND+'&nbsp;ITEMS';
+
+const settings={shuffle:true,autoadvance:false,instant:true};
+const state={pool:[],idx:0,answered:[],correct:[],unitLabel:""};
+const root=document.getElementById('root');
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function renderHome(){
+  state.pool=[];
+  const cards=DATA.map(u=>`
+    <button class="unit" data-unit="${u.n}">
+      <span class="num">${u.n}</span>
+      <span class="body"><span class="t">${u.title}</span>
+      <span class="c">${u.questions.length} Q · §${u.sections.replace(/\s/g,'')}</span></span>
+    </button>`).join("");
+  root.innerHTML=`
+  <div class="screen">
+    <div class="lead">
+      <h2>Run a quick quiz</h2>
+      <p>Pick a unit or take the full bank. Instant feedback, a running score, and a breakdown at the end. Keyboard works too — number/letter keys to answer, arrows to move.</p>
+    </div>
+    <div class="opts-bar">
+      <button class="toggle ${settings.shuffle?'on':''}" data-set="shuffle"><span class="dot"></span>Shuffle questions</button>
+      <button class="toggle ${settings.autoadvance?'on':''}" data-set="autoadvance"><span class="dot"></span>Auto-advance</button>
+      <button class="toggle ${settings.instant?'on':''}" data-set="instant"><span class="dot"></span>Instant feedback</button>
+    </div>
+    <div class="eyebrow">Full bank</div>
+    <div class="grid">
+      <button class="unit all" data-unit="all"><span class="num">∑</span>
+      <span class="body"><span class="t">All units — ${GRAND} questions</span>
+      <span class="c">Units 1–7 · mixed</span></span></button>
+    </div>
+    <div class="eyebrow">By unit</div>
+    <div class="grid">${cards}</div>
+    <div class="hint">Tip: <b>Shuffle</b> randomizes order each run · <b>Auto-advance</b> jumps ahead after you answer</div>
+  </div>`;
+  root.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{settings[b.dataset.set]=!settings[b.dataset.set];renderHome();});
+  root.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.unit));
+}
+
+function startQuiz(which){
+  let qs=[];
+  if(which==='all'){DATA.forEach(u=>u.questions.forEach(q=>qs.push({...q,unit:u.n,unitTitle:u.title})));state.unitLabel="All units";}
+  else{const u=DATA.find(x=>String(x.n)===String(which));u.questions.forEach(q=>qs.push({...q,unit:u.n,unitTitle:u.title}));state.unitLabel="Unit "+u.n+" · "+u.title;}
+  if(settings.shuffle)qs=shuffle(qs);
+  state.pool=qs;state.idx=0;state.answered=new Array(qs.length).fill(null);state.correct=new Array(qs.length).fill(null);
+  renderQuestion();
+}
+
+function srcPill(tag){
+  const t=(tag||"").toLowerCase();
+  if(t.includes('self-quiz')) return '<span class="pill src text">Self-Quiz</span>';
+  if(t.includes('review')) return '<span class="pill src text">Ch. Review</span>';
+  if(t.includes('textbook')) return '<span class="pill src text">Textbook</span>';
+  if(t.includes('matched')) return '<span class="pill src matched">Matched</span>';
+  return '';
+}
+
+function renderQuestion(){
+  const i=state.idx,q=state.pool[i],total=state.pool.length;
+  const okCount=state.correct.filter(x=>x===true).length;
+  const noCount=state.correct.filter(x=>x===false).length;
+  const chosen=state.answered[i], locked=chosen!==null;
+  const keyset=KEYNAMES[q.type];
+
+  const cells=state.pool.map((_,k)=>{let cls='cell';
+    if(k===i)cls+=' cur'; else if(state.correct[k]===true)cls+=' ok';
+    else if(state.correct[k]===false)cls+=' no'; else if(state.answered[k]!==null)cls+=' done';
+    return `<span class="${cls}"></span>`;}).join("");
+
+  const answers=q.opts.map((opt,oi)=>{
+    let cls='ans',mark='';
+    if(locked){cls+=' locked';
+      if(oi===q.ans){cls+=' correct';mark='✓';}
+      else if(oi===chosen){cls+=' wrong';mark='✗';} else cls+=' dim';}
+    const txt = q.type==='tf' ? opt : renderText(opt, q.math);
+    return `<button class="${cls}" data-opt="${oi}">
+      <span class="key">${keyset[oi]}</span><span class="txt">${txt}</span><span class="mark">${mark}</span>
+    </button>`;}).join("");
+
+  let verdict;
+  if(locked){
+    verdict = state.correct[i]
+      ? '<span class="verdict ok show">✓ Correct</span>'
+      : `<span class="verdict no show">✗ Answer ${keyset[q.ans]} — <span class="txt">${q.type==='tf'?q.opts[q.ans]:renderText(q.opts[q.ans],q.math)}</span></span>`;
+  } else verdict='<span class="verdict">&nbsp;</span>';
+
+  const isLast=i===total-1;
+  root.innerHTML=`
+  <div class="screen">
+    <div class="hud">
+      <span class="left"><b>${state.unitLabel}</b></span>
+      <span class="score"><span class="ok">${okCount}✓</span> &nbsp; <span class="no">${noCount}✗</span></span>
+    </div>
+    <div class="strip">${cells}</div>
+    <div class="qcard">
+      <div class="qtop">
+        <span class="pill ${q.type}">${q.type==='tf'?'True / False':'Multiple choice'}</span>
+        ${srcPill(q.tag)}
+        <span class="pill src" style="margin-left:auto">Q ${i+1} / ${total}</span>
+      </div>
+      <div class="qtext">${renderText(q.q, q.math)}</div>
+      <div class="answers">${answers}</div>
+      <div class="qfoot">${verdict}</div>
+    </div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" ${i===0?'disabled':''}>← Prev</button>
+      <div class="right">
+        <button class="btn ghost" id="quit">Exit</button>
+        <button class="btn primary" id="next">${isLast?'See results':'Next'} <span class="kbd">${isLast?'↵':'→'}</span></button>
+      </div>
+    </div>
+    <div class="hint">Answer with <b>${q.type==='tf'?'T / F':'A–'+keyset[q.opts.length-1]}</b> or number keys · <b>←</b>/<b>→</b> to navigate · <b>Enter</b> for next</div>
+  </div>`;
+  root.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>choose(parseInt(b.dataset.opt)));
+  document.getElementById('prev').onclick=()=>{if(state.idx>0){state.idx--;renderQuestion();}};
+  document.getElementById('next').onclick=()=>advance();
+  document.getElementById('quit').onclick=()=>{if(confirm('Exit this quiz? Progress will be lost.'))renderHome();};
+}
+
+function choose(oi){
+  const i=state.idx,q=state.pool[i];
+  if(state.answered[i]!==null&&settings.instant)return;
+  state.answered[i]=oi;state.correct[i]=(oi===q.ans);
+  if(settings.instant){renderQuestion();
+    if(settings.autoadvance)setTimeout(()=>{if(state.idx===i)advance();},state.correct[i]?650:1500);
+  } else advance();
+}
+function advance(){if(state.idx<state.pool.length-1){state.idx++;renderQuestion();}else renderResults();}
+
+function renderResults(){
+  const total=state.pool.length;
+  const ok=state.correct.filter(x=>x===true).length;
+  const no=state.correct.filter(x=>x===false).length;
+  const pct=total?Math.round(ok/total*100):0;
+  const byUnit={};
+  state.pool.forEach((q,k)=>{if(!byUnit[q.unit])byUnit[q.unit]={title:q.unitTitle,ok:0,tot:0};
+    byUnit[q.unit].tot++; if(state.correct[k]===true)byUnit[q.unit].ok++;});
+  const rows=Object.keys(byUnit).sort((a,b)=>a-b).map(n=>{const u=byUnit[n];const p=Math.round(u.ok/u.tot*100);
+    return `<div class="brow"><span class="bn">U${n}</span><span class="bt">${u.title}</span>
+      <span class="bbar"><i style="width:${p}%"></i></span><span class="bsc">${u.ok}/${u.tot}</span></div>`;}).join("");
+  let grade,gcolor;
+  if(pct>=85){grade="Exam-ready";gcolor="var(--green)";}
+  else if(pct>=70){grade="Solid — polish the gaps";gcolor="var(--amber)";}
+  else if(pct>=50){grade="Getting there";gcolor="var(--amber)";}
+  else{grade="Needs another pass";gcolor="var(--red)";}
+  const R=76,C=2*Math.PI*R,off=C*(1-pct/100);
+  const wrongExists=no>0;
+  root.innerHTML=`
+  <div class="screen">
+    <div class="eyebrow">Results · ${state.unitLabel}</div>
+    <div class="result-hero">
+      <div class="ring"><svg width="168" height="168">
+        <circle cx="84" cy="84" r="${R}" fill="none" stroke="var(--line-soft)" stroke-width="10"/>
+        <circle cx="84" cy="84" r="${R}" fill="none" stroke="${gcolor}" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset 1s ease"/>
+      </svg><div class="pct"><div><div class="big">${pct}%</div><div class="lbl">SCORE</div></div></div></div>
+      <div class="grade" style="color:${gcolor}">${grade}</div>
+      <div class="tally"><span class="ok">${ok} correct</span> · <span class="no">${no} wrong</span> · ${total} total</div>
+    </div>
+    <div class="eyebrow">By unit</div>
+    <div class="breakdown">${rows}</div>
+    <div class="result-actions">
+      ${wrongExists?'<button class="btn primary" id="retry">Retry wrong only ('+no+')</button>':''}
+      <button class="btn" id="again">Run again</button>
+      <button class="btn ghost" id="home">Choose units</button>
+    </div>
+  </div>`;
+  if(wrongExists)document.getElementById('retry').onclick=()=>{let wrong=state.pool.filter((_,k)=>state.correct[k]===false);
+    if(settings.shuffle)wrong=shuffle(wrong);state.pool=wrong;state.idx=0;
+    state.answered=new Array(wrong.length).fill(null);state.correct=new Array(wrong.length).fill(null);
+    state.unitLabel+=" · retry";renderQuestion();};
+  document.getElementById('again').onclick=()=>{let qs=state.pool.slice();if(settings.shuffle)qs=shuffle(qs);
+    state.pool=qs;state.idx=0;state.answered=new Array(qs.length).fill(null);state.correct=new Array(qs.length).fill(null);renderQuestion();};
+  document.getElementById('home').onclick=renderHome;
+}
+
+document.addEventListener('keydown',e=>{
+  const q=state.pool[state.idx];
+  if(!q||!root.querySelector('.qcard'))return;
+  const k=e.key.toLowerCase();
+  if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();advance();return;}
+  if(e.key==='ArrowLeft'){e.preventDefault();if(state.idx>0){state.idx--;renderQuestion();}return;}
+  if(q.type==='tf'){
+    if(k==='t'||e.key==='1'){choose(0);return;}
+    if(k==='f'||e.key==='2'){choose(1);return;}
+  } else {
+    const li=LETTERS.findIndex(L=>L.toLowerCase()===k);
+    if(li>=0&&li<q.opts.length){choose(li);return;}
+    const ni=parseInt(e.key)-1;
+    if(ni>=0&&ni<q.opts.length){choose(ni);return;}
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
